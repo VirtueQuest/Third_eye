@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EyeSpot — First-hand location intelligence</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #ffffff;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Status bar + header */
+        .status-bar {
+            padding: 12px 20px 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e293b;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .main-header {
+            padding: 16px 20px 8px;
+        }
+
+        .logo-area h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0b2b26, #1e6f5c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-area p {
+            font-size: 13px;
+            color: #5b6e8c;
+            margin-top: 4px;
+        }
+
+        /* Wallet Card */
+        .wallet-card {
+            background: #0f2b3d;
+            margin: 12px 20px 20px;
+            border-radius: 28px;
+            padding: 16px 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(15,43,61,0.15);
+        }
+        .wallet-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+        .wallet-coins {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .wallet-coins small {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .add-coins-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .add-coins-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 20px 20px;
+            gap: 12px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .stat-item {
+            background: #f8fafc;
+            flex: 1;
+            text-align: center;
+            padding: 12px 4px;
+            border-radius: 20px;
+        }
+        .stat-number {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1e6f5c;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #5b6e8c;
+            margin-top: 4px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: white;
+            border-top: 1px solid #eef2f8;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 16px 14px;
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+            z-index: 10;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            font-size: 12px;
+            font-weight: 500;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 6px 12px;
+            border-radius: 30px;
+        }
+        .nav-item i {
+            font-size: 22px;
+        }
+        .nav-item.active {
+            color: #1e6f5c;
+            background: #e6f7f2;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Headers inside pages */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        /* Report card */
+        .report-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+            border: 1px solid #edf2f7;
+            transition: all 0.2s;
+        }
+        .report-location {
+            font-weight: 800;
+            font-size: 16px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .report-desc {
+            font-size: 14px;
+            color: #1e293b;
+            margin: 8px 0;
+            line-height: 1.4;
+        }
+        .report-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: #5b6e8c;
+            margin-top: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .badge-free {
+            background: #e0f2e9;
+            color: #1e6f5c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .badge-paid {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .unlock-btn {
+            background: #1e6f5c;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        .media-preview-small {
+            margin-top: 10px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #f1f5f9;
+            max-height: 160px;
+            display: flex;
+            justify-content: center;
+        }
+        .media-preview-small img, .media-preview-small video {
+            width: 100%;
+            max-height: 150px;
+            object-fit: cover;
+        }
+
+        /* request card */
+        .request-card {
+            background: #fefce8;
+            border-left: 4px solid #eab308;
+        }
+
+        /* form styling */
+        .form-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #eef2f6;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            background: #fefefe;
+        }
+        button.submit-btn {
+            background: #0f2b3d;
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 60px;
+            font-size: 13px;
+            z-index: 200;
+            transition: 0.2s;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="status-bar">
+        <span>9:41</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-battery-full"></i></span>
+    </div>
+    <div class="main-header">
+        <div class="logo-area">
+            <h1>EyeSpot</h1>
+            <p>First-hand location intelligence, on demand.</p>
+        </div>
+    </div>
+
+    <!-- Wallet Widget -->
+    <div class="wallet-card">
+        <div>
+            <div class="wallet-label">Your wallet</div>
+            <div class="wallet-coins"><span id="walletBalance">120</span> <small>coins</small></div>
+        </div>
+        <button class="add-coins-btn" id="topUpBtn">+ Add coins</button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="stat-item"><div class="stat-number" id="reportsToday">0</div><div class="stat-label">Reports shared today</div></div>
+        <div class="stat-item"><div class="stat-number" id="openRequestsCount">0</div><div class="stat-label">Open requests</div></div>
+        <div class="stat-item"><div class="stat-number" id="paidOut">0</div><div class="stat-label">Paid out this month</div></div>
+    </div>
+
+    <!-- Main content pages -->
+    <div class="main-content" id="mainContent">
+        <!-- FEED PAGE -->
+        <div id="feedPage" class="page active-page">
+            <div class="section-title">
+                <span>Recent reports</span>
+                <i class="fas fa-ellipsis-h" style="color:#94a3b8;"></i>
+            </div>
+            <div id="feedList"></div>
+            <div id="openRequestsFeedSection" style="margin-top: 24px;"></div>
+        </div>
+
+        <!-- UPLOAD PAGE -->
+        <div id="uploadPage" class="page">
+            <div class="section-title">Share what you see</div>
+            <div class="form-card">
+                <div class="form-group">
+                    <label><i class="fas fa-location-dot"></i> Location *</label>
+                    <input type="text" id="uploadLocation" placeholder="e.g., Sheng Siong Tampines Hub, ABC Shop Bugis">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> What's happening?</label>
+                    <textarea id="uploadDesc" rows="2" placeholder="Queue length, crowd status, etc."></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-image"></i> Photo or Video</label>
+                    <input type="file" id="uploadMedia" accept="image/*,video/*">
+                    <div id="uploadPreview" style="margin-top: 12px; border-radius: 20px; overflow:hidden; display:none;"></div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Visibility</label>
+                    <select id="priceSelect">
+                        <option value="free">Free — everyone can see</option>
+                        <option value="paid">Paid — unlock for 15 coins</option>
+                    </select>
+                </div>
+                <button class="submit-btn" id="publishBtn"><i class="fas fa-cloud-upload-alt"></i> Publish report</button>
+                <div id="uploadStatus" style="margin-top: 12px; font-size:13px;"></div>
+            </div>
+            <div class="form-card" style="background:#f9fafb;">
+                <p style="font-size:13px;"><i class="fas fa-info-circle"></i> Reports include auto date, time & GPS stamp. Earn 10 coins per paid unlock.</p>
+            </div>
+        </div>
+
+        <!-- REQUESTS PAGE (post request) -->
+        <div id="requestsPage" class="page">
+            <div class="section-title">Post a request</div>
+            <div class="form-card">
+                <p style="margin-bottom: 16px;">Ask anyone for live media from a specific location. <strong>Cost: 20 coins</strong> (12 base + 8 reward to responder).</p>
+                <div class="form-group">
+                    <label>📍 Target location</label>
+                    <input type="text" id="reqLoc" placeholder="e.g., ABC Shop Bugis queue situation">
+                </div>
+                <div class="form-group">
+                    <label>📝 Request details</label>
+                    <textarea id="reqDetails" rows="2" placeholder="Need photo/video of current queue length, store status..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>💰 Reward (coins) for responder</label>
+                    <input type="number" id="reqReward" value="8" min="5" max="50">
+                </div>
+                <button class="submit-btn" id="createReqBtn"><i class="fas fa-hand-holding-usd"></i> Post request (20+reward coins)</button>
+                <div id="reqStatusMsg"></div>
+            </div>
+            <div class="section-title" style="margin-top: 8px;">My active requests</div>
+            <div id="userRequestsList"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-item active" data-nav="feed"><i class="fas fa-newspaper"></i><span>Feed</span></button>
+        <button class="nav-item" data-nav="upload"><i class="fas fa-camera"></i><span>Upload</span></button>
+        <button class="nav-item" data-nav="requests"><i class="fas fa-clipboard-list"></i><span>Requests</span></button>
+    </div>
+</div>
+
+<script>
+    // ------------------- DATA MODEL -------------------
+    let userCoins = 120;          // demo start with 120
+    let reports = [];             // { id, location, description, mediaURL, mediaType, isPaid, priceCoins, timestamp, dateTimeStr, geo, author, unlockCount, earnedCoins }
+    let requestsList = [];        // { id, location, details, reward, requesterCoinsDeducted, status, createdAt, fulfilledBy, fulfilledReportId }
+    let nextReportId = 101;
+    let nextRequestId = 301;
+
+    // helper: save to localStorage
+    function saveData() {
+        localStorage.setItem('eyespot_coins', userCoins);
+        localStorage.setItem('eyespot_reports', JSON.stringify(reports));
+        localStorage.setItem('eyespot_requests', JSON.stringify(requestsList));
+        localStorage.setItem('eyespot_reportId', nextReportId);
+        localStorage.setItem('eyespot_reqId', nextRequestId);
+    }
+
+    function loadData() {
+        const savedCoins = localStorage.getItem('eyespot_coins');
+        if(savedCoins) userCoins = parseInt(savedCoins);
+        const savedReports = localStorage.getItem('eyespot_reports');
+        if(savedReports) reports = JSON.parse(savedReports);
+        const savedReqs = localStorage.getItem('eyespot_requests');
+        if(savedReqs) requestsList = JSON.parse(savedReqs);
+        const savedRid = localStorage.getItem('eyespot_reportId');
+        if(savedRid) nextReportId = parseInt(savedRid);
+        const savedReqId = localStorage.getItem('eyespot_reqId');
+        if(savedReqId) nextRequestId = parseInt(savedReqId);
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('walletBalance').innerText = userCoins;
+        // stats
+        const today = new Date().toDateString();
+        const todayReports = reports.filter(r => new Date(r.timestamp).toDateString() === today).length;
+        document.getElementById('reportsToday').innerText = todayReports;
+        const openReqs = requestsList.filter(r => r.status === 'open').length;
+        document.getElementById('openRequestsCount').innerText = openReqs;
+        const totalPaidOut = reports.reduce((sum, r) => sum + (r.earnedCoins || 0), 0);
+        document.getElementById('paidOut').innerText = Math.floor(totalPaidOut);
+        renderFeed();
+        renderMyRequests();
+    }
+
+    function getCurrentDateTime() {
+        return new Date().toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+
+    // geolocation simulator
+    function getGeoString() {
+        return new Promise((resolve) => {
+            if(!navigator.geolocation) resolve("Location unknown");
+            navigator.geolocation.getCurrentPosition(
+                (pos) => resolve(`${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`),
+                () => resolve("Unavailable")
+            );
+        });
+    }
+
+    // publish media
+    document.getElementById('publishBtn').addEventListener('click', async () => {
+        const location = document.getElementById('uploadLocation').value.trim();
+        const desc = document.getElementById('uploadDesc').value.trim();
+        const fileInput = document.getElementById('uploadMedia');
+        const priceMode = document.getElementById('priceSelect').value;
+        if(!location) { showToast("Location is required"); return; }
+        if(!fileInput.files.length) { showToast("Please select an image or video"); return; }
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            const mediaData = e.target.result;
+            const mediaType = file.type.startsWith('image/') ? 'image' : 'video';
+            const dateTimeStr = getCurrentDateTime();
+            const geo = await getGeoString();
+            const newReport = {
+                id: nextReportId++,
+                location: location,
+                description: desc || "No description",
+                mediaURL: mediaData,
+                mediaType: mediaType,
+                isPaid: priceMode === 'paid',
+                priceCoins: priceMode === 'paid' ? 15 : 0,
+                timestamp: Date.now(),
+                dateTimeStr: dateTimeStr,
+                geo: geo,
+                author: "You",
+                unlockCount: 0,
+                earnedCoins: 0
+            };
+            reports.unshift(newReport);
+            saveData();
+            document.getElementById('uploadLocation').value = '';
+            document.getElementById('uploadDesc').value = '';
+            fileInput.value = '';
+            document.getElementById('uploadPreview').style.display = 'none';
+            showToast("✅ Report published with timestamp & location!");
+            updateUI();
+            switchToPage('feed');
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // preview upload
+    document.getElementById('uploadMedia').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const previewDiv = document.getElementById('uploadPreview');
+        if(!file) { previewDiv.style.display='none'; return; }
+        const url = URL.createObjectURL(file);
+        previewDiv.style.display = 'block';
+        if(file.type.startsWith('image/')) previewDiv.innerHTML = `<img src="${url}" style="width:100%; border-radius:20px;">`;
+        else previewDiv.innerHTML = `<video controls src="${url}" style="width:100%; border-radius:20px;"></video>`;
+    });
+
+    // Unlock paid report
+    function unlockReport(reportId) {
+        const report = reports.find(r => r.id === reportId);
+        if(!report || !report.isPaid) return;
+        if(userCoins < report.priceCoins) {
+            showToast(`Insufficient coins! Need ${report.priceCoins} coins.`);
+            return;
+        }
+        userCoins -= report.priceCoins;
+        report.earnedCoins = (report.earnedCoins || 0) + 10; // creator earns 10
+        report.unlockCount = (report.unlockCount || 0) + 1;
+        saveData();
+        showToast(`Unlocked! ${report.priceCoins} coins deducted.`);
+        updateUI();
+    }
+
+    // Fulfill request (anyone)
+    function fulfillRequest(reqId) {
+        const req = requestsList.find(r => r.id === reqId && r.status === 'open');
+        if(!req) { showToast("Request already fulfilled"); return; }
+        // Demo fulfillment: Prompt user to upload via upload page referencing request
+        showToast(`To fulfill "${req.location}", go to Upload tab and post media with location matching. (Demo shortcut: auto-create sample)`);
+        // For demo simplicity, auto-create a dummy report as fulfillment
+        const sampleReport = {
+            id: nextReportId++,
+            location: req.location + " (Request fulfilled)",
+            description: `📸 Responding to request: ${req.details}`,
+            mediaURL: "https://placehold.co/600x400/1e6f5c/white?text=Live+Scene",
+            mediaType: 'image',
+            isPaid: false,
+            priceCoins: 0,
+            timestamp: Date.now(),
+            dateTimeStr: getCurrentDateTime(),
+            geo: "Fulfilled live",
+            author: "Responder",
+            unlockCount: 0,
+            earnedCoins: 0
+        };
+        reports.unshift(sampleReport);
+        req.status = 'fulfilled';
+        req.fulfilledBy = "Responder";
+        req.fulfilledReportId = sampleReport.id;
+        // reward responder
+        userCoins += req.reward;
+        saveData();
+        showToast(`✅ Request fulfilled! You earned ${req.reward} coins.`);
+        updateUI();
+    }
+
+    // Create new paid request
+    document.getElementById('createReqBtn').addEventListener('click', async () => {
+        const location = document.getElementById('reqLoc').value.trim();
+        const details = document.getElementById('reqDetails').value.trim();
+        let reward = parseInt(document.getElementById('reqReward').value);
+        if(isNaN(reward)) reward = 8;
+        const totalCost = 20 + reward;   // base + reward
+        if(!location) { showToast("Location required"); return; }
+        if(userCoins < totalCost) { showToast(`Not enough coins! Need ${totalCost} coins.`); return; }
+        userCoins -= totalCost;
+        const newReq = {
+            id: nextRequestId++,
+            location: location,
+            details: details || "Request for real-time media",
+            reward: reward,
+            requester: "You",
+            totalCost: totalCost,
+            status: 'open',
+            createdAt: getCurrentDateTime(),
+            fulfilledBy: null,
+            fulfilledReportId: null
+        };
+        requestsList.push(newReq);
+        saveData();
+        document.getElementById('reqLoc').value = '';
+        document.getElementById('reqDetails').value = '';
+        showToast(`Request posted! Cost ${totalCost} coins.`);
+        updateUI();
+        switchToPage('feed');
+    });
+
+    function renderFeed() {
+        const feedContainer = document.getElementById('feedList');
+        if(!feedContainer) return;
+        let html = '';
+        reports.forEach(report => {
+            const mediaHtml = report.mediaType === 'image' 
+                ? `<div class="media-preview-small"><img src="${report.mediaURL}" alt="report media"></div>`
+                : `<div class="media-preview-small"><video controls src="${report.mediaURL}"></video></div>`;
+            const badge = report.isPaid ? `<span class="badge-paid">🔒 Paid · ${report.priceCoins} coins</span>` : `<span class="badge-free">Free</span>`;
+            let actionBtn = '';
+            if(report.isPaid) {
+                actionBtn = `<button class="unlock-btn" data-unlock="${report.id}">Unlock · ${report.priceCoins} coins</button>`;
+            } else {
+                actionBtn = `<span style="font-size:12px; color:#1e6f5c;"><i class="fas fa-eye"></i> Free access</span>`;
+            }
+            html += `
+                <div class="report-card">
+                    <div class="report-location"><strong><i class="fas fa-map-pin"></i> ${escapeHtml(report.location)}</strong> ${badge}</div>
+                    <div class="report-desc">${escapeHtml(report.description)}</div>
+                    ${mediaHtml}
+                    <div class="report-meta">
+                        <span><i class="far fa-clock"></i> ${report.dateTimeStr}</span>
+                        <span><i class="fas fa-user"></i> ${escapeHtml(report.author)}</span>
+                        <span><i class="fas fa-chart-simple"></i> ${report.unlockCount || 0}</span>
+                        ${actionBtn}
+                    </div>
+                </div>
+            `;
+        });
+        if(reports.length === 0) html = '<div class="report-card" style="text-align:center;">No reports yet. Be the first to share!</div>';
+        feedContainer.innerHTML = html;
+
+        // open requests section inside feed
+        const openRequestsDiv = document.getElementById('openRequestsFeedSection');
+        const openReqs = requestsList.filter(r => r.status === 'open');
+        if(openReqs.length) {
+            let reqHtml = `<div class="section-title" style="margin-top: 8px;">🎯 Open requests (earn coins)</div>`;
+            openReqs.forEach(req => {
+                reqHtml += `
+                    <div class="report-card request-card">
+                        <div class="report-location"><strong><i class="fas fa-question-circle"></i> ${escapeHtml(req.location)}</strong> <span class="badge-paid">Reward: ${req.reward} coins</span></div>
+                        <div class="report-desc">📢 ${escapeHtml(req.details)}</div>
+                        <div class="report-meta"><span>🕒 ${req.createdAt}</span><button class="unlock-btn" data-fulfill="${req.id}" style="background:#eab308; color:#1e293b;">Fulfill & earn ${req.reward} coins</button></div>
+                    </div>
+                `;
+            });
+            openRequestsDiv.innerHTML = reqHtml;
+            // attach fulfill listeners
+            document.querySelectorAll('[data-fulfill]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.dataset.fulfill);
+                    fulfillRequest(id);
+                });
+            });
+        } else {
+            openRequestsDiv.innerHTML = '';
+        }
+
+        // attach unlock listeners
+        document.querySelectorAll('[data-unlock]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.unlock);
+                unlockReport(id);
+            });
+        });
+    }
+
+    function renderMyRequests() {
+        const container = document.getElementById('userRequestsList');
+        if(!container) return;
+        const myReqs = requestsList.filter(r => r.requester === 'You');
+        if(myReqs.length === 0) {
+            container.innerHTML = '<div class="report-card" style="background:#f9fafb;">No requests posted yet.</div>';
+            return;
+        }
+        let html = '';
+        myReqs.forEach(req => {
+            html += `<div class="report-card" style="background:#fef9e3;">
+                        <div class="report-location"><strong>${escapeHtml(req.location)}</strong> <span class="badge-paid">${req.status === 'open' ? 'OPEN' : 'Fulfilled ✓'}</span></div>
+                        <div class="report-desc">${escapeHtml(req.details)}</div>
+                        <div class="report-meta">Reward: ${req.reward} coins | Posted: ${req.createdAt}</div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function showToast(msg) {
+        let existing = document.querySelector('.toast-msg');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // navigation
+    function switchToPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId + 'Page').classList.add('active-page');
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`[data-nav="${pageId}"]`).classList.add('active');
+        if(pageId === 'feed') renderFeed();
+        if(pageId === 'requests') renderMyRequests();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const nav = btn.dataset.nav;
+            if(nav === 'feed') switchToPage('feed');
+            if(nav === 'upload') switchToPage('upload');
+            if(nav === 'requests') switchToPage('requests');
+        });
+    });
+
+    document.getElementById('topUpBtn').addEventListener('click', () => {
+        userCoins += 50;
+        saveData();
+        updateUI();
+        showToast("Added 50 coins (demo purchase)");
+    });
+
+    // initial load and seeding demo data if empty
+    function seedDemoData() {
+        if(reports.length === 0) {
+            reports.push({
+                id: nextReportId++, location: "Sheng Siong Tampines Hub", description: "Checkout queues are short — 4 lanes open, about 3 min wait.", mediaURL: "https://placehold.co/600x400/e0f2e9/1e6f5c?text=Queue+short", mediaType: "image", isPaid: false, priceCoins: 0, timestamp: Date.now() - 120000, dateTimeStr: "2 min ago", geo: "1.3521,103.8198", author: "Rachel T.", unlockCount: 41, earnedCoins: 0
+            });
+            reports.push({
+                id: nextReportId++, location: "ABC Shop Bugis Junction B2", description: "Purchase to read full report — long queue, estimated 20min wait.", mediaURL: "https://placehold.co/600x400/fee2e2/b91c1c?text=Paid+Preview", mediaType: "image", isPaid: true, priceCoins: 15, timestamp: Date.now() - 480000, dateTimeStr: "8 min ago", geo: "1.3005,103.8568", author: "Marcus L.", unlockCount: 128, earnedCoins: 70
+            });
+            reports.push({
+                id: nextReportId++, location: "IMM IKEA Car Park Level 4", description: "Level 4 almost full — recommend Level 3 West, plenty of spaces.", mediaURL: "https://placehold.co/600x400/e0f2e9/2c7a64?text=Carpark", mediaType: "image", isPaid: false, priceCoins: 0, timestamp: Date.now() - 900000, dateTimeStr: "15 min ago", geo: "1.3262,103.7421", author: "Priya S.", unlockCount: 87, earnedCoins: 0
+            });
+            reports.push({
+                id: nextReportId++, location: "Jewel Changi Shake Shack", description: "Purchase to read — crowd status, 40min queue for food.", mediaURL: "https://placehold.co/600x400/fee2e2/b91c1c?text=Paid+Report", mediaType: "image", isPaid: true, priceCoins: 20, timestamp: Date.now() - 1320000, dateTimeStr: "22 min ago", geo: "1.3644,103.9915", author: "James W.", unlockCount: 204, earnedCoins: 160
+            });
+            reports.push({
+                id: nextReportId++, location: "Orchard MRT Exit A", description: "Exit A blocked by roadworks. Use Exit E instead — no queue.", mediaURL: "https://placehold.co/600x400/e0f2e9/1e6f5c?text=MRT+Update", mediaType: "image", isPaid: false, priceCoins: 0, timestamp: Date.now() - 2100000, dateTimeStr: "35 min ago", geo: "1.3039,103.8322", author: "Lin Y.", unlockCount: 59, earnedCoins: 0
+            });
+            saveData();
+        }
+        if(requestsList.length === 0) {
+            requestsList.push({ id: nextRequestId++, location: "ABC Shop Bugis queue", details: "Send video of current queue length and store entrance", reward: 12, requester: "You", totalCost: 32, status: 'open', createdAt: getCurrentDateTime(), fulfilledBy: null });
+            saveData();
+        }
+    }
+
+    loadData();
+    seedDemoData();
+    updateUI();
+    switchToPage('feed');
+</script>
+</body>
+</html>
