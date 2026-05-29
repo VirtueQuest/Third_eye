@@ -3,246 +3,551 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>The ThirdEye — Admin & User Modes | Location Intelligence</title>
+    <title>The ThirdEye — Location Intelligence</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #eef2ff; color: #0f172a; }
-        .app-container { max-width: 500px; margin: 0 auto; background: white; min-height: 100vh; box-shadow: 0 0 40px rgba(0,0,0,0.08); display: flex; flex-direction: column; position: relative; }
-        .login-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; }
-        .login-card { background: white; max-width: 340px; width: 90%; border-radius: 48px; padding: 32px 24px; text-align: center; box-shadow: 0 25px 50px -12px black; }
-        .login-card h2 { font-size: 28px; margin-bottom: 8px; background: linear-gradient(135deg, #0b2b26, #1e6f5c); background-clip: text; -webkit-background-clip: text; color: transparent; }
-        .login-card input { width: 100%; padding: 14px 16px; margin: 12px 0; border: 1px solid #e2e8f0; border-radius: 60px; font-size: 15px; }
-        .login-card button { width: 100%; padding: 14px; border-radius: 60px; font-weight: 700; border: none; margin-top: 8px; cursor: pointer; }
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+        .app-container { max-width: 480px; margin: 0 auto; background: #ffffff; min-height: 100vh; box-shadow: 0 0 40px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .login-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: white; max-width: 360px; width: 90%; border-radius: 32px; padding: 40px 28px; text-align: center; }
+        .login-card h1 { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, #0b2b26, #1e6f5c); background-clip: text; -webkit-background-clip: text; color: transparent; margin-bottom: 8px; }
+        .login-card input { width: 100%; padding: 14px 18px; margin: 12px 0; border: 1.5px solid #e2e8f0; border-radius: 60px; font-size: 15px; }
+        .login-card button { width: 100%; padding: 14px; border-radius: 60px; font-weight: 600; border: none; margin-top: 12px; cursor: pointer; }
         .btn-login { background: #1e6f5c; color: white; }
-        .btn-demo { background: #f1f5f9; color: #1e293b; margin-top: 8px; }
-        .role-badge { position: fixed; top: 12px; right: 20px; background: #1e293b; color: white; padding: 4px 14px; border-radius: 40px; font-size: 11px; font-weight: 600; z-index: 50; }
-        .status-bar { padding: 12px 20px 6px; font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; border-bottom: 1px solid #eef2f8; }
+        .btn-demo { background: #f1f5f9; color: #1e293b; border: 1px solid #e2e8f0; }
+        .status-bar { padding: 12px 20px 6px; font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; border-bottom: 1px solid #f0f2f5; }
         .main-header { padding: 16px 20px 8px; }
-        .logo-area h1 { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #0b2b26, #1e6f5c); background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.3px; }
-        .logo-area p { font-size: 13px; color: #5b6e8c; }
+        .logo-area h1 { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #0b2b26, #1e6f5c); background-clip: text; -webkit-background-clip: text; color: transparent; }
         .wallet-card { background: #0f2b3d; margin: 12px 20px 20px; border-radius: 28px; padding: 16px 20px; color: white; display: flex; justify-content: space-between; align-items: center; }
-        .stats-row { display: flex; justify-content: space-between; padding: 8px 20px 20px; gap: 12px; border-bottom: 1px solid #edf2f7; }
-        .stat-item { background: #f8fafc; flex: 1; text-align: center; padding: 12px 4px; border-radius: 20px; }
+        .wallet-coins { font-size: 28px; font-weight: 800; }
+        .add-coins-btn { background: rgba(255,255,255,0.2); border: none; padding: 8px 16px; border-radius: 40px; color: white; cursor: pointer; }
+        .stats-row { display: flex; gap: 12px; padding: 8px 20px 20px; border-bottom: 1px solid #edf2f7; }
+        .stat-item { background: #f8fafc; flex: 1; text-align: center; padding: 12px; border-radius: 20px; }
         .stat-number { font-size: 22px; font-weight: 800; color: #1e6f5c; }
-        .bottom-nav { background: white; border-top: 1px solid #eef2f8; display: flex; justify-content: space-around; padding: 8px 16px 14px; position: sticky; bottom: 0; }
+        .bottom-nav { background: white; border-top: 1px solid #eef2f8; display: flex; justify-content: space-around; padding: 8px 16px 14px; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; font-size: 12px; font-weight: 500; color: #94a3b8; cursor: pointer; padding: 6px 12px; border-radius: 30px; }
         .nav-item.active { color: #1e6f5c; background: #e6f7f2; }
         .main-content { flex: 1; padding: 20px; overflow-y: auto; max-height: calc(100vh - 280px); }
-        .page { display: none; animation: fade 0.2s ease; }
+        .page { display: none; }
         .page.active-page { display: block; }
-        @keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
-        .section-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; }
-        .report-card { background: #ffffff; border-radius: 24px; padding: 16px; margin-bottom: 14px; border: 1px solid #edf2f7; transition: 0.2s; }
-        .badge-free { background: #e0f2e9; color: #1e6f5c; padding: 4px 12px; border-radius: 40px; font-weight: 700; font-size: 12px; }
-        .badge-paid { background: #fee2e2; color: #b91c1c; padding: 4px 12px; border-radius: 40px; font-weight: 700; font-size: 12px; }
-        .unlock-btn { background: #1e6f5c; border: none; padding: 6px 16px; border-radius: 40px; color: white; font-weight: 600; font-size: 12px; cursor: pointer; }
-        .media-preview-small { margin-top: 10px; border-radius: 20px; overflow: hidden; background: #f1f5f9; max-height: 180px; }
-        .media-preview-small img, .media-preview-small video { width: 100%; max-height: 180px; object-fit: cover; }
-        .form-card { background: #ffffff; border-radius: 28px; padding: 20px; border: 1px solid #eef2f6; margin-bottom: 20px; }
-        input, textarea, select { width: 100%; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 20px; font-family: 'Inter', sans-serif; font-size: 14px; }
-        .submit-btn { background: #0f2b3d; width: 100%; padding: 14px; border-radius: 40px; font-weight: 700; color: white; border: none; cursor: pointer; margin-top: 6px; }
-        .toast-msg { position: fixed; bottom: 80px; left: 20px; right: 20px; background: #1e293b; color: white; text-align: center; padding: 12px; border-radius: 60px; font-size: 13px; z-index: 200; }
-        .admin-panel { background: #fef9e3; border-left: 5px solid #eab308; border-radius: 24px; padding: 16px; margin-bottom: 20px; }
-        .admin-title { font-weight: 800; margin-bottom: 12px; color: #92400e; display: flex; align-items: center; gap: 8px; }
-        .admin-grid { display: flex; flex-direction: column; gap: 12px; }
-        .admin-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .admin-row input { flex: 1; padding: 10px 12px; font-size: 13px; }
-        .admin-btn { background: #eab308; border: none; padding: 10px 16px; border-radius: 40px; font-weight: 600; cursor: pointer; }
-        .danger-btn { background: #ef4444; color: white; }
-        .permission-toggle { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; background: #f1f5f9; padding: 10px 14px; border-radius: 60px; }
-        .gps-badge { background: #eef2ff; color: #1e40af; padding: 2px 8px; border-radius: 30px; font-size: 10px; font-family: monospace; }
-        .like-btn { background: none; border: none; color: #e11d48; cursor: pointer; margin-left: 8px; }
-        .logout-btn { background: #ef4444; color: white; border: none; padding: 6px 14px; border-radius: 40px; font-size: 12px; margin-left: 12px; cursor: pointer; }
-        .flex-between { display: flex; justify-content: space-between; align-items: center; }
-        .restricted-msg { text-align: center; padding: 40px; color: #94a3b8; }
-        i.fa, i.far, i.fas { margin-right: 4px; }
+        .section-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; }
+        .report-card { background: white; border-radius: 24px; padding: 16px; margin-bottom: 14px; border: 1px solid #edf2f7; }
+        .badge-free { background: #e0f2e9; color: #1e6f5c; padding: 4px 12px; border-radius: 40px; font-size: 12px; }
+        .badge-paid { background: #fee2e2; color: #b91c1c; padding: 4px 12px; border-radius: 40px; font-size: 12px; }
+        .form-card { background: white; border-radius: 28px; padding: 20px; border: 1px solid #eef2f6; margin-bottom: 20px; }
+        .form-group { margin-bottom: 18px; }
+        label { font-weight: 600; font-size: 13px; display: block; margin-bottom: 8px; }
+        input, textarea, select { width: 100%; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 20px; font-size: 14px; }
+        .submit-btn { background: #0f2b3d; width: 100%; padding: 14px; border-radius: 40px; font-weight: 700; color: white; border: none; cursor: pointer; }
+        .toast-msg { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 20px; border-radius: 60px; font-size: 13px; z-index: 2000; white-space: nowrap; }
+        @media (max-width: 480px) { .toast-msg { white-space: normal; max-width: 85%; text-align: center; } }
+        .media-upload-area { border: 2px dashed #cbd5e1; border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; background: #f8fafc; }
+        .role-badge { position: fixed; top: 12px; right: 20px; background: #1e293b; color: white; padding: 6px 16px; border-radius: 40px; font-size: 12px; z-index: 50; display: flex; align-items: center; gap: 10px; }
+        .logout-btn { background: #ef4444; border: none; padding: 4px 12px; border-radius: 40px; color: white; cursor: pointer; }
+        .admin-panel { background: #fef9e3; border-left: 4px solid #eab308; padding: 12px; border-radius: 20px; margin-top: 16px; }
+        .admin-title { font-weight: 700; margin-bottom: 10px; color: #92400e; }
+        .admin-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .admin-btn { background: #eab308; border: none; padding: 8px 16px; border-radius: 40px; cursor: pointer; }
+        .permission-toggle { display: flex; justify-content: space-between; margin: 8px 0; background: #f1f5f9; padding: 8px 12px; border-radius: 12px; }
+        .like-btn { background: none; border: none; color: #e11d48; cursor: pointer; }
+        .unlock-btn { background: #1e6f5c; border: none; padding: 6px 16px; border-radius: 40px; color: white; cursor: pointer; }
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 32px; padding: 24px; max-width: 400px; width: 90%; max-height: 90vh; overflow-y: auto; }
     </style>
 </head>
 <body>
+
+<!-- LOGIN OVERLAY -->
 <div id="loginOverlay" class="login-overlay">
     <div class="login-card">
-        <i class="fas fa-eye" style="font-size: 48px; color: #1e6f5c; margin-bottom: 12px;"></i>
-        <h2>The ThirdEye</h2>
-        <p style="margin-bottom: 20px; color: #5b6e8c;">First-hand location intelligence</p>
+        <h1><i class="fas fa-eye"></i> The ThirdEye</h1>
+        <p style="color: #5b6e8c; margin-bottom: 24px;">First-hand location intelligence</p>
         <input type="text" id="loginUsername" placeholder="Username" value="admin">
         <input type="password" id="loginPassword" placeholder="Password" value="admin123">
-        <button class="btn-login" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login as Admin</button>
-        <button class="btn-demo" id="demoUserBtn"><i class="fas fa-user"></i> Quick Login as User (demo)</button>
-        <p style="font-size: 11px; margin-top: 16px;">Admin: admin / admin123 | User: any name (auto-create)</p>
+        <button class="btn-login" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <button class="btn-demo" id="showRegisterBtn"><i class="fas fa-user-plus"></i> Create New Account</button>
+        <p style="font-size: 11px; color: #94a3b8; margin-top: 20px;">Admin: admin / admin123 | Demo: user / user123</p>
     </div>
 </div>
 
-<div class="app-container" id="appContainer" style="display: none;">
-    <div class="role-badge" id="roleBadge"><span id="roleText">User Mode</span> <button id="globalLogoutBtn" class="logout-btn" style="margin-left: 8px;"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+<!-- MAIN APP -->
+<div id="appContainer" class="app-container" style="display: none;">
+    <div class="role-badge" id="roleBadge">
+        <span id="roleText">User Mode</span>
+        <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
     <div class="status-bar"><span>9:41</span><span><i class="fas fa-signal"></i> <i class="fas fa-battery-full"></i></span></div>
     <div class="main-header"><div class="logo-area"><h1><i class="fas fa-eye"></i> The ThirdEye</h1><p>Live GPS · Hyperlocal Intel</p></div></div>
 
-    <div class="wallet-card"><div><div class="wallet-label">Your wallet</div><div class="wallet-coins"><span id="walletBalance">0</span> <small>coins</small></div></div><button class="add-coins-btn" id="topUpBtn" style="background:rgba(255,255,255,0.2); border:none; padding:8px 16px; border-radius:40px; color:white;">+ Add 50 coins</button></div>
+    <div class="wallet-card"><div><div class="wallet-label">Your wallet</div><div class="wallet-coins"><span id="walletBalance">0</span> <small>coins</small></div></div><button class="add-coins-btn" id="topUpBtn">+ Add 50 coins</button></div>
 
     <div class="stats-row">
         <div class="stat-item"><div class="stat-number" id="reportsToday">0</div><div class="stat-label">Today's reports</div></div>
         <div class="stat-item"><div class="stat-number" id="openRequestsCount">0</div><div class="stat-label">Open requests</div></div>
-        <div class="stat-item"><div class="stat-number" id="paidOut">0</div><div class="stat-label">Paid out (month)</div></div>
+        <div class="stat-item"><div class="stat-number" id="paidOut">0</div><div class="stat-label">Paid out</div></div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" data-nav="feed"><i class="fas fa-newspaper"></i><span>Feed</span></button>
+        <button class="nav-item" data-nav="upload"><i class="fas fa-camera"></i><span>Upload</span></button>
+        <button class="nav-item" data-nav="requests"><i class="fas fa-clipboard-list"></i><span>Requests</span></button>
+        <button class="nav-item admin-only" data-nav="users" style="display:none;"><i class="fas fa-users"></i><span>Users</span></button>
     </div>
 
     <div class="main-content">
-        <!-- FEED PAGE (User & Admin permissions controlled) -->
         <div id="feedPage" class="page active-page">
-            <div class="section-title"><span>📍 Live Reports <span id="hourBadge">(last 3h)</span></span><button id="clearAllBtn" style="background:none; border:none; color:#ef4444; font-size:12px; display:none;" class="admin-only"><i class="fas fa-trash"></i> Clear all</button></div>
+            <div class="section-title"><span>📍 Live Reports</span><button id="clearAllBtn" class="admin-only" style="display:none; background:none; border:none; color:#ef4444;">Clear all</button></div>
             <div id="feedList"></div>
-            <div id="openRequestsFeedSection"></div>
-            
-            <!-- ADMIN DASHBOARD (visible only to admin) -->
-            <div id="adminDashboard" class="admin-panel" style="display: none;">
-                <div class="admin-title"><i class="fas fa-user-shield"></i> Admin Control Hub</div>
-                <div class="admin-grid">
-                    <div class="permission-toggle"><span><i class="fas fa-lock-open"></i> User can upload reports</span> <label class="switch"><input type="checkbox" id="permUpload" checked> <span style="margin-left:8px;">✅</span></label></div>
-                    <div class="permission-toggle"><span><i class="fas fa-hand-holding-usd"></i> User can post requests</span> <input type="checkbox" id="permRequest" checked style="width:20px;"></div>
-                    <div class="permission-toggle"><span><i class="fas fa-coins"></i> User can unlock paid reports</span> <input type="checkbox" id="permUnlock" checked></div>
-                    <div class="permission-toggle"><span><i class="fas fa-heart"></i> User can like & interact</span> <input type="checkbox" id="permLike" checked></div>
-                    <div class="admin-row"><input type="text" id="adminTargetUser" placeholder="Username to credit"> <input type="number" id="adminCoinAmount" placeholder="Coins"> <button id="adminAddCoinsBtn" class="admin-btn"><i class="fas fa-coins"></i> Add Coins</button></div>
-                    <div class="admin-row"><button id="adminResetAllBtn" class="admin-btn danger-btn"><i class="fas fa-database"></i> Reset Demo Data</button> <button id="adminViewAllUsersBtn" class="admin-btn"><i class="fas fa-users"></i> Show Users</button></div>
-                    <div id="userListAdmin" style="font-size:12px; margin-top:8px;"></div>
-                </div>
+            <div id="adminDashboard" class="admin-panel" style="display:none;">
+                <div class="admin-title"><i class="fas fa-user-shield"></i> Admin Control</div>
+                <div class="permission-toggle"><span>User can upload</span><input type="checkbox" id="permUpload" checked></div>
+                <div class="permission-toggle"><span>User can request</span><input type="checkbox" id="permRequest" checked></div>
+                <div class="admin-row"><input type="text" id="adminTargetUser" placeholder="Username"><input type="number" id="adminCoinAmount" placeholder="Coins"><button id="adminAddCoinsBtn" class="admin-btn">Add Coins</button></div>
+                <div class="admin-row"><button id="adminResetAllBtn" class="admin-btn">Reset Demo</button></div>
             </div>
         </div>
 
-        <!-- UPLOAD PAGE -->
         <div id="uploadPage" class="page">
-            <div class="section-title"><i class="fas fa-camera"></i> Share intel</div>
+            <div class="section-title">Share intel</div>
             <div class="form-card">
-                <div class="form-group"><label>📍 Location *</label><input type="text" id="uploadLocation" placeholder="e.g., Orchard MRT Exit A"></div>
-                <div class="form-group"><label>📝 Description</label><textarea id="uploadDesc" rows="2" placeholder="Crowd, queue status..."></textarea></div>
-                <div class="form-group"><label>📸 Media</label><div class="media-upload-area" id="mediaUploadArea" style="border:2px dashed #cbd5e1; border-radius:20px; padding:20px; text-align:center; cursor:pointer;"><i class="fas fa-cloud-upload-alt" style="font-size: 28px;"></i><p>Click to select</p><input type="file" id="uploadMedia" accept="image/*,video/*" style="display:none;"></div><div id="uploadPreview" style="margin-top:12px; border-radius:20px; overflow:hidden; display:none;"></div></div>
-                <div class="form-group"><label>🔒 Visibility</label><select id="priceSelect"><option value="free">Free for all</option><option value="paid">Paid (15 coins)</option></select></div>
-                <button class="submit-btn" id="publishBtn"><i class="fas fa-cloud-upload-alt"></i> Publish (GPS stamped)</button>
+                <div class="form-group"><label>📍 Location</label><input type="text" id="uploadLocation" placeholder="e.g., Orchard MRT"></div>
+                <div class="form-group"><label>📝 Description</label><textarea id="uploadDesc" rows="2" placeholder="What's happening?"></textarea></div>
+                <div class="form-group"><label>📸 Media</label><div class="media-upload-area" id="mediaUploadArea"><i class="fas fa-cloud-upload-alt"></i><p>Click to select</p><input type="file" id="uploadMedia" accept="image/*,video/*" style="display:none;"></div><div id="uploadPreview" style="display:none; margin-top:12px;"></div></div>
+                <div class="form-group"><label>🔒 Visibility</label><select id="priceSelect"><option value="free">Free</option><option value="paid">Paid (15 coins)</option></select></div>
+                <button class="submit-btn" id="publishBtn">Publish</button>
             </div>
         </div>
 
-        <!-- REQUESTS PAGE -->
         <div id="requestsPage" class="page">
-            <div class="section-title">📢 Request live data</div>
+            <div class="section-title">Post a request</div>
             <div class="form-card">
-                <p style="margin-bottom: 12px;">Cost: 20 coins + reward to responder.</p>
-                <div class="form-group"><label>📍 Target location</label><input type="text" id="reqLoc" placeholder="e.g., Jewel Shake Shack queue"></div>
-                <div class="form-group"><label>📋 Details</label><textarea id="reqDetails" rows="2" placeholder="Need video of entrance..."></textarea></div>
-                <div class="form-group"><label>💰 Reward</label><input type="number" id="reqReward" value="8" min="5" max="50"></div>
-                <button class="submit-btn" id="createReqBtn"><i class="fas fa-hand-holding-usd"></i> Post request (20+reward coins)</button>
+                <p style="margin-bottom:12px;">Cost: 20 coins + reward</p>
+                <div class="form-group"><label>📍 Location</label><input type="text" id="reqLoc" placeholder="Target location"></div>
+                <div class="form-group"><label>📝 Details</label><textarea id="reqDetails" rows="2" placeholder="What do you need?"></textarea></div>
+                <div class="form-group"><label>💰 Reward</label><input type="number" id="reqReward" value="8"></div>
+                <button class="submit-btn" id="createReqBtn">Post request</button>
             </div>
             <div class="section-title">My requests</div><div id="userRequestsList"></div>
         </div>
-    </div>
 
-    <div class="bottom-nav"><button class="nav-item active" data-nav="feed"><i class="fas fa-newspaper"></i><span>Feed</span></button><button class="nav-item" data-nav="upload"><i class="fas fa-camera"></i><span>Upload</span></button><button class="nav-item" data-nav="requests"><i class="fas fa-clipboard-list"></i><span>Requests</span></button></div>
+        <div id="usersPage" class="page">
+            <div class="section-title">User Management</div>
+            <div id="userManagementContainer"></div>
+        </div>
+    </div>
 </div>
 
 <script>
-    // ==================== AUTH & ROLE SYSTEM ====================
-    let currentUser = { username: null, role: null, coins: 100 };
-    let reports = [], requestsList = [];
-    let nextReportId = 101, nextRequestId = 301;
-    let selectedFileData = null, selectedFileType = null;
+// ============ COMPLETE WORKING APP - NO EXTERNAL FILES NEEDED ============
+(function() {
+    // Data
+    let currentUser = null;
+    let reports = [];
+    let requestsList = [];
+    let selectedFileData = null;
+    let selectedFileType = null;
+    let nextId = 100;
+    let permissions = { canUpload: true, canRequest: true };
     
-    // Permissions (admin controlled)
-    let permissions = { canUpload: true, canRequest: true, canUnlock: true, canLike: true };
-    
-    // Helper functions
-    function showToast(msg) { let t = document.querySelector('.toast-msg'); if(t) t.remove(); const toast = document.createElement('div'); toast.className = 'toast-msg'; toast.innerText = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2500); }
-    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
-    function getCurrentDateTime() { return new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' }); }
-    function isWithin3Hours(ts) { return (Date.now() - ts) <= 3 * 3600000; }
-    function getGeoString() { return new Promise((resolve) => { if(!navigator.geolocation) resolve("Unknown"); else navigator.geolocation.getCurrentPosition(pos => resolve(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`), () => resolve("Unavailable")); }); }
-    
-    // Storage
-    function loadGlobalData() {
-        const storedReports = localStorage.getItem('thirdeye_reports_global');
-        if(storedReports) reports = JSON.parse(storedReports);
-        else seedDemoReports();
-        const storedReqs = localStorage.getItem('thirdeye_requests_global');
-        if(storedReqs) requestsList = JSON.parse(storedReqs);
+    // Load data from localStorage
+    function loadData() {
+        const saved = localStorage.getItem('thirdeye_reports');
+        if (saved) {
+            reports = JSON.parse(saved);
+        } else {
+            reports = [
+                { id: 101, location: "Sheng Siong Tampines", description: "Short queue, 2 min wait", isPaid: false, timestamp: Date.now() - 600000, author: "rachel_t", likes: 7, views: 234 },
+                { id: 102, location: "ABC Shop Bugis", description: "Long queue 25min", isPaid: true, priceCoins: 15, timestamp: Date.now() - 1800000, author: "marcus", likes: 23, views: 512 },
+                { id: 103, location: "IKEA IMM", description: "Parking available", isPaid: false, timestamp: Date.now() - 300000, author: "priya_s", likes: 4, views: 98 }
+            ];
+        }
+        const savedReqs = localStorage.getItem('thirdeye_requests');
+        if (savedReqs) requestsList = JSON.parse(savedReqs);
         else requestsList = [];
-        if(reports.length) nextReportId = Math.max(...reports.map(r=>r.id)) + 1;
-        if(requestsList.length) nextRequestId = Math.max(...requestsList.map(r=>r.id)) + 1;
-    }
-    function saveGlobalData() { localStorage.setItem('thirdeye_reports_global', JSON.stringify(reports)); localStorage.setItem('thirdeye_requests_global', JSON.stringify(requestsList)); }
-    function seedDemoReports() {
-        const now = Date.now();
-        reports = [
-            { id:101, location:"Sheng Siong Tampines", description:"Short queue, 2 min wait", mediaData:null, mediaType:"image", isPaid:false, priceCoins:0, timestamp:now-600000, dateTimeStr:"10 min ago", geo:"1.3521,103.8198", author:"rachel_t", unlockCount:12, earnedCoins:0, likes:7, views:234 },
-            { id:102, location:"ABC Shop Bugis", description:"Long queue 25min", mediaData:null, mediaType:"image", isPaid:true, priceCoins:15, timestamp:now-1800000, dateTimeStr:"30 min ago", geo:"1.3005,103.8568", author:"marcus", unlockCount:45, earnedCoins:30, likes:23, views:512 },
-            { id:103, location:"IKEA IMM Lot", description:"Parking L4 full, L3 free", mediaData:null, mediaType:"image", isPaid:false, priceCoins:0, timestamp:now-240000, dateTimeStr:"4 min ago", geo:"1.3262,103.7421", author:"priya_s", unlockCount:8, earnedCoins:0, likes:4, views:98 }
-        ];
-        saveGlobalData();
+        if (reports.length) nextId = Math.max(...reports.map(r => r.id)) + 1;
     }
     
-    // Save user-specific coin balance
-    function saveUserCoins() { localStorage.setItem(`user_coins_${currentUser.username}`, currentUser.coins); }
-    function loadUserCoins() { const saved = localStorage.getItem(`user_coins_${currentUser.username}`); if(saved) currentUser.coins = parseInt(saved); else currentUser.coins = (currentUser.role === 'admin' ? 500 : 120); }
-    
-    // Admin functions
-    function adminAddCoinsToUser() { const target = document.getElementById('adminTargetUser').value.trim(); const amount = parseInt(document.getElementById('adminCoinAmount').value); if(!target || isNaN(amount)) return showToast("Enter username & amount"); if(target === currentUser.username) { currentUser.coins += amount; saveUserCoins(); updateUI(); showToast(`Added ${amount} coins to ${target}`); } else { showToast(`Demo: only current user can be credited. Use admin panel.`); } document.getElementById('adminCoinAmount').value = ''; }
-    function resetDemoData() { if(confirm("Reset all reports and requests?")) { seedDemoReports(); requestsList = []; saveGlobalData(); updateUI(); showToast("Data reset to demo"); } }
-    function applyPermissions() { permissions.canUpload = document.getElementById('permUpload').checked; permissions.canRequest = document.getElementById('permRequest').checked; permissions.canUnlock = document.getElementById('permUnlock').checked; permissions.canLike = document.getElementById('permLike').checked; updateUIBasedOnPermissions(); showToast("Permissions updated"); }
-    function updateUIBasedOnPermissions() { const uploadBtn = document.querySelector('[data-nav="upload"]'); const reqNav = document.querySelector('[data-nav="requests"]'); if(uploadBtn) uploadBtn.style.opacity = permissions.canUpload ? '1' : '0.4'; if(reqNav) reqNav.style.opacity = permissions.canRequest ? '1' : '0.4'; }
-    
-    // Report actions
-    async function publishReport() {
-        if(!permissions.canUpload && currentUser.role !== 'admin') { showToast("Admin disabled uploads for users"); return; }
-        const loc = document.getElementById('uploadLocation').value.trim(); const desc = document.getElementById('uploadDesc').value.trim(); const priceMode = document.getElementById('priceSelect').value;
-        if(!loc) return showToast("Location required"); if(!selectedFileData) return showToast("Select media");
-        const geo = await getGeoString();
-        const newReport = { id:nextReportId++, location:loc, description:desc || "Live update", mediaData:selectedFileData, mediaType:selectedFileType, isPaid:priceMode==='paid', priceCoins:priceMode==='paid'?15:0, timestamp:Date.now(), dateTimeStr:getCurrentDateTime(), geo:geo, author:currentUser.username, unlockCount:0, earnedCoins:0, likes:0, views:0 };
-        reports.unshift(newReport); saveGlobalData();
-        document.getElementById('uploadLocation').value = ''; document.getElementById('uploadDesc').value = ''; selectedFileData=null; document.getElementById('uploadPreview').style.display='none'; document.getElementById('uploadMedia').value='';
-        showToast("✅ Published + GPS stamped!"); updateUI(); switchToPage('feed');
+    function saveData() {
+        localStorage.setItem('thirdeye_reports', JSON.stringify(reports));
+        localStorage.setItem('thirdeye_requests', JSON.stringify(requestsList));
     }
-    function unlockReport(id) { if(!permissions.canUnlock && currentUser.role!=='admin') return showToast("Admin disabled unlocking"); const r = reports.find(r=>r.id===id); if(!r||!r.isPaid) return; if(currentUser.coins < r.priceCoins) return showToast(`Need ${r.priceCoins} coins`); currentUser.coins -= r.priceCoins; const idx = reports.findIndex(rr=>rr.id===id); if(idx!==-1) { reports[idx].earnedCoins = (reports[idx].earnedCoins||0)+10; reports[idx].unlockCount++; } saveUserCoins(); saveGlobalData(); updateUI(); showToast(`Unlocked! -${r.priceCoins} coins`); }
-    function toggleLike(id) { if(!permissions.canLike && currentUser.role!=='admin') return showToast("Liking disabled"); const r = reports.find(r=>r.id===id); if(r) { r.likes = (r.likes||0)+1; saveGlobalData(); updateUI(); } }
-    function deleteReport(id) { const r = reports.find(r=>r.id===id); if(r && (r.author === currentUser.username || currentUser.role === 'admin')) { reports = reports.filter(rr=>rr.id!==id); saveGlobalData(); updateUI(); showToast("Deleted"); } else showToast("Not authorized"); }
-    function createRequest() { if(!permissions.canRequest && currentUser.role!=='admin') return showToast("Admin disabled requests"); const loc = document.getElementById('reqLoc').value.trim(); const det = document.getElementById('reqDetails').value.trim(); let rew = parseInt(document.getElementById('reqReward').value); if(isNaN(rew)) rew=8; const total = 20+rew; if(currentUser.coins < total) return showToast(`Need ${total} coins`); currentUser.coins -= total; requestsList.push({ id:nextRequestId++, location:loc, details:det||"Request for live media", reward:rew, requester:currentUser.username, totalCost:total, status:'open', createdAt:getCurrentDateTime() }); saveUserCoins(); saveGlobalData(); updateUI(); switchToPage('feed'); showToast(`Request posted, cost ${total} coins`); }
-    function fulfillRequest(reqId) { const req = requestsList.find(r=>r.id===reqId && r.status==='open'); if(!req) return; const fakeReport = { id:nextReportId++, location:req.location+" (response)", description:`📸 Fulfilled: ${req.details}`, mediaData:null, mediaType:'image', isPaid:false, priceCoins:0, timestamp:Date.now(), dateTimeStr:getCurrentDateTime(), geo:"Live response", author:currentUser.username, unlockCount:0, earnedCoins:0, likes:0, views:0 }; reports.unshift(fakeReport); const idx = requestsList.findIndex(r=>r.id===reqId); requestsList[idx].status='fulfilled'; currentUser.coins += req.reward; saveUserCoins(); saveGlobalData(); updateUI(); showToast(`✅ Fulfilled! +${req.reward} coins`); }
-    function clearAllReports() { if(currentUser.role==='admin') { reports = []; saveGlobalData(); updateUI(); showToast("All reports cleared"); } else showToast("Admin only"); }
     
-    // Rendering feed & UI
+    function showToast(msg, isError = false) {
+        let existing = document.querySelector('.toast-msg');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerHTML = (isError ? '❌ ' : '✅ ') + msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+    function getCurrentDateTime() { return new Date().toLocaleString(); }
+    
+    // Render functions
     function renderFeed() {
-        const feedDiv = document.getElementById('feedList'); const filtered = reports.filter(r=>isWithin3Hours(r.timestamp)).sort((a,b)=>b.timestamp-a.timestamp);
-        if(filtered.length===0) { feedDiv.innerHTML='<div class="report-card" style="text-align:center;">📍 No fresh reports in 3h. Be the first!</div>'; return; }
+        const container = document.getElementById('feedList');
+        if (!container) return;
+        const threeHoursAgo = Date.now() - 3 * 3600000;
+        const filtered = reports.filter(r => r.timestamp >= threeHoursAgo).sort((a,b) => b.timestamp - a.timestamp);
+        if (filtered.length === 0) { container.innerHTML = '<div class="report-card">No recent reports</div>'; return; }
+        
         let html = '';
-        filtered.forEach(r=> { r.views = (r.views||0)+1; 
-            let mediaHtml = r.mediaData ? (r.mediaType==='image' ? `<div class="media-preview-small"><img src="${r.mediaData}"></div>` : `<div class="media-preview-small"><video controls src="${r.mediaData}"></video></div>`) : `<div class="media-preview-small" style="background:#e2e8f0; padding:20px; text-align:center;"><i class="fas fa-image"></i></div>`;
+        filtered.forEach(r => {
             const badge = r.isPaid ? `<span class="badge-paid">🔒 ${r.priceCoins} coins</span>` : `<span class="badge-free">Free</span>`;
-            let action = r.isPaid ? `<button class="unlock-btn" data-unlock="${r.id}">Unlock · ${r.priceCoins} coins</button>` : '';
-            const likeBtn = `<button class="like-btn" data-like="${r.id}"><i class="fas fa-heart"></i> ${r.likes||0}</button>`;
-            const deleteBtn = (r.author===currentUser.username || currentUser.role==='admin') ? `<button class="delete-report" data-delete="${r.id}" style="background:#fee2e2; border:none; padding:4px 10px; border-radius:20px;"><i class="fas fa-trash"></i></button>` : '';
-            html += `<div class="report-card"><div class="report-location"><strong><i class="fas fa-map-pin"></i> ${escapeHtml(r.location)}</strong><div>${badge} ${deleteBtn}</div></div><div class="report-desc">${escapeHtml(r.description)}</div><div class="report-meta"><span class="gps-badge"><i class="fas fa-satellite-dish"></i> ${escapeHtml(r.geo)}</span></div>${mediaHtml}<div class="report-meta"><span><i class="far fa-clock"></i> ${r.dateTimeStr}</span><span><i class="fas fa-user"></i> ${escapeHtml(r.author)}</span><span><i class="fas fa-eye"></i> ${r.views||0}</span>${likeBtn}${action}</div></div>`;
+            const canDelete = (r.author === currentUser?.username || currentUser?.role === 'admin');
+            html += `<div class="report-card">
+                <div style="display:flex; justify-content:space-between;">
+                    <strong>📍 ${escapeHtml(r.location)}</strong>
+                    <div>${badge} ${canDelete ? `<button class="delete-report" data-id="${r.id}" style="background:none; border:none; color:#ef4444; cursor:pointer;">🗑️</button>` : ''}</div>
+                </div>
+                <div style="margin:8px 0;">${escapeHtml(r.description)}</div>
+                <div style="display:flex; gap:12px; font-size:11px; color:#5b6e8c;">
+                    <span>🕐 ${getCurrentDateTime()}</span>
+                    <span>👤 ${escapeHtml(r.author)}</span>
+                    <span>👁️ ${r.views || 0}</span>
+                    <button class="like-btn" data-id="${r.id}" style="background:none; border:none; color:#e11d48; cursor:pointer;">❤️ ${r.likes || 0}</button>
+                    ${r.isPaid ? `<button class="unlock-btn" data-id="${r.id}" style="background:#1e6f5c; border:none; padding:4px 12px; border-radius:20px; color:white; cursor:pointer;">Unlock ${r.priceCoins} coins</button>` : ''}
+                </div>
+            </div>`;
         });
-        feedDiv.innerHTML = html;
-        // requests in feed
-        const openReqs = requestsList.filter(r=>r.status==='open');
-        const reqContainer = document.getElementById('openRequestsFeedSection');
-        if(openReqs.length) { let reqHtml = `<div class="section-title">🎯 Open bounties</div>`; openReqs.forEach(req=>{ reqHtml+=`<div class="report-card request-card"><div><strong>${escapeHtml(req.location)}</strong><span class="badge-paid">Reward: ${req.reward} coins</span></div><div>${escapeHtml(req.details)}</div><button class="unlock-btn" data-fulfill="${req.id}">Fulfill +${req.reward} coins</button></div>`; }); reqContainer.innerHTML = reqHtml; } else reqContainer.innerHTML='';
-        attachDynamicEvents();
+        container.innerHTML = html;
+        
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                const r = reports.find(x => x.id === id);
+                if (r) { r.likes = (r.likes || 0) + 1; saveData(); renderFeed(); showToast('Liked!'); }
+            };
+        });
+        document.querySelectorAll('.delete-report').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                if (confirm('Delete?')) { reports = reports.filter(x => x.id !== id); saveData(); renderFeed(); showToast('Deleted'); }
+            };
+        });
+        document.querySelectorAll('.unlock-btn').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                const r = reports.find(x => x.id === id);
+                if (r && currentUser && currentUser.coins >= r.priceCoins) {
+                    currentUser.coins -= r.priceCoins;
+                    r.isPaid = false;
+                    saveData();
+                    document.getElementById('walletBalance').innerText = currentUser.coins;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    renderFeed();
+                    showToast(`Unlocked! -${r.priceCoins} coins`);
+                } else if (r) {
+                    showToast(`Need ${r.priceCoins} coins`, true);
+                }
+            };
+        });
     }
-    function attachDynamicEvents() { document.querySelectorAll('[data-unlock]').forEach(b=>b.addEventListener('click',e=>unlockReport(parseInt(b.dataset.unlock)))); document.querySelectorAll('[data-like]').forEach(b=>b.addEventListener('click',e=>toggleLike(parseInt(b.dataset.like)))); document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',e=>deleteReport(parseInt(b.dataset.delete)))); document.querySelectorAll('[data-fulfill]').forEach(b=>b.addEventListener('click',e=>fulfillRequest(parseInt(b.dataset.fulfill)))); }
-    function renderMyRequests() { const container = document.getElementById('userRequestsList'); const my = requestsList.filter(r=>r.requester===currentUser.username); if(!my.length) { container.innerHTML='<div class="report-card">No requests yet</div>'; return; } container.innerHTML = my.map(r=>`<div class="report-card"><strong>${escapeHtml(r.location)}</strong> <span class="badge-paid">${r.status}</span><div>${escapeHtml(r.details)}</div><div>Reward: ${r.reward} coins</div></div>`).join(''); }
-    function updateUI() { document.getElementById('walletBalance').innerText = currentUser.coins; document.getElementById('reportsToday').innerText = reports.filter(r=>new Date(r.timestamp).toDateString()===new Date().toDateString()).length; document.getElementById('openRequestsCount').innerText = requestsList.filter(r=>r.status==='open').length; document.getElementById('paidOut').innerText = reports.reduce((s,r)=>s+(r.earnedCoins||0),0); renderFeed(); renderMyRequests(); if(currentUser.role==='admin') document.getElementById('adminDashboard').style.display = 'block'; else document.getElementById('adminDashboard').style.display = 'none'; const adminOnlyElements = document.querySelectorAll('.admin-only'); adminOnlyElements.forEach(el=>{ if(currentUser.role==='admin') el.style.display='block'; else el.style.display='none'; }); updateUIBasedOnPermissions(); }
     
-    // Login & Logout
-    function login(username, role) { currentUser.username = username; currentUser.role = role; loadUserCoins(); if(role==='admin') currentUser.coins = 999; saveUserCoins(); document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('appContainer').style.display = 'flex'; document.getElementById('roleText').innerText = role === 'admin' ? '👑 Admin Mode' : `👤 User: ${username}`; updateUI(); }
-    function logout() { document.getElementById('loginOverlay').style.display = 'flex'; document.getElementById('appContainer').style.display = 'none'; currentUser = null; }
+    function renderRequests() {
+        const container = document.getElementById('userRequestsList');
+        if (!container) return;
+        const myReqs = requestsList.filter(r => r.requester === currentUser?.username);
+        if (myReqs.length === 0) { container.innerHTML = '<div class="report-card">No requests</div>'; return; }
+        container.innerHTML = myReqs.map(r => `<div class="report-card"><strong>📢 ${escapeHtml(r.location)}</strong><div>${escapeHtml(r.details)}</div><div>💰 Reward: ${r.reward} coins | Status: ${r.status}</div></div>`).join('');
+    }
+    
+    function updateUI() {
+        if (currentUser) document.getElementById('walletBalance').innerText = currentUser.coins;
+        const todayCount = reports.filter(r => new Date(r.timestamp).toDateString() === new Date().toDateString()).length;
+        document.getElementById('reportsToday').innerText = todayCount;
+        document.getElementById('openRequestsCount').innerText = requestsList.filter(r => r.status === 'open').length;
+        renderFeed();
+        renderRequests();
+        
+        const isAdmin = currentUser?.role === 'admin';
+        document.getElementById('adminDashboard').style.display = isAdmin ? 'block' : 'none';
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'block' : 'none');
+        const usersNav = document.querySelector('[data-nav="users"]');
+        if (usersNav) usersNav.style.display = isAdmin ? 'flex' : 'none';
+    }
+    
+    // Actions
+    function publishReport() {
+        const location = document.getElementById('uploadLocation').value.trim();
+        const description = document.getElementById('uploadDesc').value.trim();
+        const priceMode = document.getElementById('priceSelect').value;
+        if (!location) { showToast("Location required", true); return; }
+        if (!selectedFileData) { showToast("Select media", true); return; }
+        
+        reports.unshift({
+            id: nextId++,
+            location: location,
+            description: description || "Live update",
+            mediaData: selectedFileData,
+            mediaType: selectedFileType,
+            isPaid: priceMode === 'paid',
+            priceCoins: priceMode === 'paid' ? 15 : 0,
+            timestamp: Date.now(),
+            author: currentUser.username,
+            likes: 0,
+            views: 0
+        });
+        saveData();
+        document.getElementById('uploadLocation').value = '';
+        document.getElementById('uploadDesc').value = '';
+        selectedFileData = null;
+        document.getElementById('uploadPreview').style.display = 'none';
+        document.getElementById('uploadPreview').innerHTML = '';
+        document.getElementById('uploadMedia').value = '';
+        showToast(`Published at ${location}!`);
+        updateUI();
+        switchPage('feed');
+    }
+    
+    function createRequest() {
+        const location = document.getElementById('reqLoc').value.trim();
+        const details = document.getElementById('reqDetails').value.trim();
+        let reward = parseInt(document.getElementById('reqReward').value) || 8;
+        const totalCost = 20 + reward;
+        if (!location) { showToast("Location required", true); return; }
+        if (currentUser.coins < totalCost) { showToast(`Need ${totalCost} coins`, true); return; }
+        
+        currentUser.coins -= totalCost;
+        requestsList.push({
+            id: nextId++,
+            location: location,
+            details: details || "Request for live media",
+            reward: reward,
+            requester: currentUser.username,
+            status: 'open',
+            createdAt: getCurrentDateTime()
+        });
+        saveData();
+        document.getElementById('reqLoc').value = '';
+        document.getElementById('reqDetails').value = '';
+        document.getElementById('walletBalance').innerText = currentUser.coins;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        showToast(`Request posted! Cost ${totalCost} coins`);
+        updateUI();
+        switchPage('feed');
+    }
+    
+    // Login/Logout
+    function login(username, password) {
+        console.log("Login:", username);
+        if (username === 'admin' && password === 'admin123') {
+            currentUser = { username: 'admin', role: 'admin', coins: 999 };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('roleText').innerHTML = '👑 Admin Mode';
+            updateUI();
+            showToast('Welcome Admin!');
+            return true;
+        }
+        if (username === 'user' && password === 'user123') {
+            currentUser = { username: 'user', role: 'user', coins: 120 };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('roleText').innerHTML = `👤 User: ${username}`;
+            updateUI();
+            showToast(`Welcome ${username}!`);
+            return true;
+        }
+        const stored = localStorage.getItem(`user_${username}`);
+        if (stored) {
+            const cred = JSON.parse(stored);
+            if (cred.password === password) {
+                currentUser = { username: username, role: 'user', coins: 100 };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'flex';
+                document.getElementById('roleText').innerHTML = `👤 User: ${username}`;
+                updateUI();
+                showToast(`Welcome ${username}!`);
+                return true;
+            }
+        }
+        showToast("Invalid credentials. Use admin/admin123", true);
+        return false;
+    }
+    
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        document.getElementById('loginOverlay').style.display = 'flex';
+        document.getElementById('appContainer').style.display = 'none';
+        showToast('Logged out');
+    }
+    
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId + 'Page').classList.add('active-page');
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        const activeNav = document.querySelector(`[data-nav="${pageId}"]`);
+        if (activeNav) activeNav.classList.add('active');
+        if (pageId === 'feed') renderFeed();
+        if (pageId === 'requests') renderRequests();
+    }
+    
+    // Registration
+    function showRegisterForm() {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <h2 style="text-align:center; margin-bottom:20px;">📝 Create Account</h2>
+                <div class="form-group"><input type="text" id="regFullName" placeholder="Full Name *"></div>
+                <div class="form-group"><input type="text" id="regUsername" placeholder="Username *"></div>
+                <div class="form-group"><input type="email" id="regEmail" placeholder="Email"></div>
+                <div class="form-group"><input type="tel" id="regWhatsApp" placeholder="WhatsApp (optional)"></div>
+                <div class="form-group"><input type="password" id="regPassword" placeholder="Password * (min 4 chars)"></div>
+                <button id="regSubmitBtn" class="submit-btn" style="margin-top:10px;">✅ Register & Login</button>
+                <button id="regCloseBtn" class="btn-demo" style="margin-top:10px; width:100%;">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        document.getElementById('regSubmitBtn').onclick = () => {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const fullName = document.getElementById('regFullName').value.trim();
+            
+            if (!username || !password || !fullName) {
+                showToast("Please fill required fields", true);
+                return;
+            }
+            if (password.length < 4) {
+                showToast("Password must be at least 4 characters", true);
+                return;
+            }
+            if (localStorage.getItem(`user_${username}`)) {
+                showToast("Username already exists", true);
+                return;
+            }
+            
+            localStorage.setItem(`user_${username}`, JSON.stringify({ 
+                password: password, 
+                role: 'user', 
+                fullName: fullName,
+                email: document.getElementById('regEmail').value,
+                whatsapp: document.getElementById('regWhatsApp').value
+            }));
+            modal.remove();
+            showToast("Account created! Logging you in...");
+            setTimeout(() => login(username, password), 500);
+        };
+        document.getElementById('regCloseBtn').onclick = () => modal.remove();
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    }
     
     // Media upload
-    function setupMedia() { const area = document.getElementById('mediaUploadArea'); const input = document.getElementById('uploadMedia'); const preview = document.getElementById('uploadPreview'); area.addEventListener('click',()=>input.click()); input.addEventListener('change',(e)=>{ const file=e.target.files[0]; if(!file) return; selectedFileType = file.type.startsWith('image/')?'image':'video'; const reader = new FileReader(); reader.onload = ev=>{ selectedFileData=ev.target.result; preview.style.display='block'; preview.innerHTML = selectedFileType==='image'? `<img src="${selectedFileData}" style="width:100%; border-radius:20px;">` : `<video controls src="${selectedFileData}" style="width:100%; border-radius:20px;"></video>`; }; reader.readAsDataURL(file); }); }
+    function setupMediaUpload() {
+        const area = document.getElementById('mediaUploadArea');
+        const input = document.getElementById('uploadMedia');
+        const preview = document.getElementById('uploadPreview');
+        if (area) area.onclick = () => input.click();
+        if (input) {
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (file.size > 50 * 1024 * 1024) { showToast("File too large (max 50MB)", true); return; }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    selectedFileData = ev.target.result;
+                    selectedFileType = file.type.startsWith('image/') ? 'image' : 'video';
+                    preview.style.display = 'block';
+                    preview.innerHTML = selectedFileType === 'image' ? `<img src="${selectedFileData}" style="width:100%; border-radius:20px;">` : `<video controls src="${selectedFileData}" style="width:100%; border-radius:20px;"></video>`;
+                };
+                reader.readAsDataURL(file);
+            };
+        }
+    }
     
-    function initApp() { loadGlobalData(); setupMedia(); document.getElementById('publishBtn').addEventListener('click',publishReport); document.getElementById('createReqBtn').addEventListener('click',createRequest); document.getElementById('topUpBtn').addEventListener('click',()=>{ currentUser.coins+=50; saveUserCoins(); updateUI(); showToast("+50 coins"); }); document.getElementById('clearAllBtn').addEventListener('click',clearAllReports); document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>switchToPage(btn.dataset.nav))); document.getElementById('globalLogoutBtn').addEventListener('click',logout); document.getElementById('adminAddCoinsBtn')?.addEventListener('click',adminAddCoinsToUser); document.getElementById('adminResetAllBtn')?.addEventListener('click',resetDemoData); document.getElementById('permUpload')?.addEventListener('change',applyPermissions); document.getElementById('permRequest')?.addEventListener('change',applyPermissions); document.getElementById('permUnlock')?.addEventListener('change',applyPermissions); document.getElementById('permLike')?.addEventListener('change',applyPermissions); }
-    function switchToPage(pageId) { document.querySelectorAll('.page').forEach(p=>p.classList.remove('active-page')); document.getElementById(pageId+'Page').classList.add('active-page'); document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active')); document.querySelector(`[data-nav="${pageId}"]`).classList.add('active'); if(pageId==='feed') renderFeed(); if(pageId==='requests') renderMyRequests(); }
+    // Admin functions
+    function adminAddCoins() {
+        const username = document.getElementById('adminTargetUser').value.trim();
+        const amount = parseInt(document.getElementById('adminCoinAmount').value);
+        if (!username || isNaN(amount)) { showToast("Enter username and amount", true); return; }
+        if (username === currentUser.username) {
+            currentUser.coins += amount;
+            document.getElementById('walletBalance').innerText = currentUser.coins;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            showToast(`Added ${amount} coins to ${username}`);
+        } else {
+            showToast("User not found", true);
+        }
+        document.getElementById('adminCoinAmount').value = '';
+    }
     
-    // Event listeners for login
-    document.getElementById('loginBtn').addEventListener('click',()=>{ const u = document.getElementById('loginUsername').value.trim(); const p = document.getElementById('loginPassword').value; if(u==='admin' && p==='admin123') login('admin','admin'); else showToast("Invalid admin credentials. Use admin/admin123"); });
-    document.getElementById('demoUserBtn').addEventListener('click',()=>{ const demoName = "user_"+Math.floor(Math.random()*1000); login(demoName,'user'); });
-    initApp();
+    function resetDemo() {
+        if (confirm("Reset all data? This will clear all reports and users.")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+    
+    // Check saved login on page load
+    function checkSavedLogin() {
+        const saved = localStorage.getItem('currentUser');
+        if (saved) {
+            try {
+                currentUser = JSON.parse(saved);
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'flex';
+                document.getElementById('roleText').innerHTML = currentUser.role === 'admin' ? '👑 Admin Mode' : `👤 User: ${currentUser.username}`;
+                document.getElementById('walletBalance').innerText = currentUser.coins;
+                updateUI();
+                return true;
+            } catch(e) {}
+        }
+        return false;
+    }
+    
+    // Initialize app
+    function init() {
+        loadData();
+        setupMediaUpload();
+        checkSavedLogin();
+        
+        document.getElementById('loginBtn').onclick = () => {
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            login(user, pass);
+        };
+        document.getElementById('showRegisterBtn').onclick = () => showRegisterForm();
+        document.getElementById('logoutBtn').onclick = () => logout();
+        document.getElementById('topUpBtn').onclick = () => { 
+            if (currentUser) { 
+                currentUser.coins += 50; 
+                document.getElementById('walletBalance').innerText = currentUser.coins; 
+                localStorage.setItem('currentUser', JSON.stringify(currentUser)); 
+                showToast('+50 coins'); 
+            } 
+        };
+        document.getElementById('publishBtn').onclick = () => publishReport();
+        document.getElementById('createReqBtn').onclick = () => createRequest();
+        document.getElementById('clearAllBtn').onclick = () => { 
+            if (confirm('Clear all reports?')) { 
+                reports = []; 
+                saveData(); 
+                updateUI(); 
+                showToast('Cleared'); 
+            } 
+        };
+        document.getElementById('adminAddCoinsBtn').onclick = () => adminAddCoins();
+        document.getElementById('adminResetAllBtn').onclick = () => resetDemo();
+        document.getElementById('permUpload').onchange = (e) => permissions.canUpload = e.target.checked;
+        document.getElementById('permRequest').onchange = (e) => permissions.canRequest = e.target.checked;
+        
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.onclick = () => switchPage(btn.dataset.nav);
+        });
+    }
+    
+    init();
+})();
 </script>
 </body>
 </html>
